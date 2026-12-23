@@ -75,4 +75,4 @@ python verification_code_listener.py --setup
 
 ## 许可
 
-采用 [MIT-NC](LICENSE)，仅限非商业用途。商业使用须事先获得著作权人书面许可。
+采用 [MITNC-1.0](LICENSE)（`MIT + NO CLAUDE License`，SPDX: `LicenseRef-MITNC-1.0`）：除 Anthropic, PBC 及其关联方、代表其行事的人员与 Claude 相关系统外，所有人均可按 MIT 条款使用、修改、分发和商用。
