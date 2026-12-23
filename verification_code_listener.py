@@ -152,17 +152,19 @@ def _format_filter_summary(config: dict) -> str:
 _HSPACE = r'[ \t\u00a0\u3000]'
 _SEP = rf'(?:[：:][ \t\u00a0\u3000\r\n]{{0,4}}|{_HSPACE}{{0,4}})'
 _SEP_REQ = rf'(?:[：:][ \t\u00a0\u3000\r\n]{{0,4}}|{_HSPACE}+)'
-_NUM_OR_ALNUM = r'(?:(?=[A-Za-z0-9]*[A-Za-z])(?=[A-Za-z0-9]*\d)[A-Za-z0-9]{4,12}|\d{4,8})'
+_NUM_OR_ALNUM = r'(?:(?=[A-Za-z0-9]*[A-Za-z])(?=[A-Za-z0-9]*\d)[A-Za-z0-9]{6,12}|\d{4,8})'
 _KEY_TOKEN = r'(?:(?=[A-Za-z0-9]*[A-Za-z])(?=[A-Za-z0-9]*\d)[A-Za-z0-9]{6,12}|[A-Z]{6,12}|\d{4,8})'
+_BLEFT = r'(?<![A-Za-z0-9_])'
+_BRIGHT = r'(?![A-Za-z0-9_])'
 VERIFICATION_PATTERNS = [
-    (re.compile(rf'(?:一次性)?验证密钥(?:[是为])?{_SEP}(?<![A-Za-z0-9])({_KEY_TOKEN})(?![A-Za-z0-9])'), '验证密钥'),
-    (re.compile(rf'(?:一次性密码|验证码)(?:[是为])?{_SEP}(?<![A-Za-z0-9])({_NUM_OR_ALNUM})(?![A-Za-z0-9])'), '验证码/一次性密码'),
-    (re.compile(rf'(?<![A-Za-z0-9])({_NUM_OR_ALNUM})(?![A-Za-z0-9]){_HSPACE}*为您的(?:[\u4e00-\u9fa5]{{0,6}})?(?:验证码|一次性密码|验证密钥)'), '验证码-后置'),
-    (re.compile(rf'(?<![A-Za-z0-9])({_NUM_OR_ALNUM})(?![A-Za-z0-9]){_HSPACE}*[（(]{_HSPACE}*(?:您的?)?(?:验证码|一次性密码)'), '验证码-括号说明'),
-    (re.compile(rf'(?i:(?:one[- \t]?time{_HSPACE}+)?verification{_HSPACE}+key){_SEP_REQ}(?<![A-Za-z0-9])({_KEY_TOKEN})(?![A-Za-z0-9])'), '英文验证密钥'),
-    (re.compile(rf'(?i:(?:verification|authentication|security){_HSPACE}+code){_SEP_REQ}(?<![A-Za-z0-9])({_NUM_OR_ALNUM})(?![A-Za-z0-9])'), '英文验证码'),
-    (re.compile(rf'(?i:verify{_HSPACE}+your{_HSPACE}+identity){_SEP_REQ}(?<![A-Za-z0-9])({_NUM_OR_ALNUM})(?![A-Za-z0-9])'), '英文身份验证'),
-    (re.compile(rf'(?i:\b(?:security{_HSPACE}+)?code){_SEP_REQ}(?<![A-Za-z0-9])({_NUM_OR_ALNUM})(?![A-Za-z0-9])'), 'code'),
+    (re.compile(rf'(?:一次性)?验证密钥(?:[是为])?{_SEP}{_BLEFT}({_KEY_TOKEN}){_BRIGHT}'), '验证密钥'),
+    (re.compile(rf'(?:一次性密码|验证码)(?:[是为])?{_SEP}{_BLEFT}({_NUM_OR_ALNUM}){_BRIGHT}'), '验证码/一次性密码'),
+    (re.compile(rf'{_BLEFT}({_NUM_OR_ALNUM}){_BRIGHT}{_HSPACE}*为您的(?:[\u4e00-\u9fa5]{{0,6}})?(?:验证码|一次性密码|验证密钥)'), '验证码-后置'),
+    (re.compile(rf'{_BLEFT}({_NUM_OR_ALNUM}){_BRIGHT}{_HSPACE}*[（(]{_HSPACE}*(?:您的?)?(?:验证码|一次性密码)'), '验证码-括号说明'),
+    (re.compile(rf'(?i:(?:one[- \t]?time{_HSPACE}+)?verification{_HSPACE}+key){_SEP_REQ}{_BLEFT}({_KEY_TOKEN}){_BRIGHT}'), '英文验证密钥'),
+    (re.compile(rf'(?i:(?:verification|authentication|security){_HSPACE}+code){_SEP_REQ}{_BLEFT}({_NUM_OR_ALNUM}){_BRIGHT}'), '英文验证码'),
+    (re.compile(rf'(?i:verify{_HSPACE}+your{_HSPACE}+identity){_SEP_REQ}{_BLEFT}({_NUM_OR_ALNUM}){_BRIGHT}'), '英文身份验证'),
+    (re.compile(rf'(?i:\b(?:security{_HSPACE}+)?code){_SEP_REQ}{_BLEFT}({_NUM_OR_ALNUM}){_BRIGHT}'), 'code'),
 ]
 
 EXCLUDE_PATTERNS = [
