@@ -598,7 +598,7 @@ def main() -> int:
     print("=" * 60)
     print(f"  检查间隔: {CHECK_INTERVAL}s (仅 data_version 变化时读取通知表)")
     print(f"  监听范围: {_format_filter_summary(config)}")
-    print("  Sound:    water drop")
+    print("  提示音:   已启用")
     print()
 
     watcher = WpnDatabaseWatcher()
