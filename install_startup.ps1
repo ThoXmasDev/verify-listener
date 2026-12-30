@@ -1,4 +1,4 @@
-# ── 验证码监听器 自启动安装脚本 ──────────────────────
+﻿# ── 验证码监听器 自启动安装脚本 ──────────────────────
 # 在开始菜单启动文件夹中创建快捷方式
 # 右键 → 使用 PowerShell 运行
 
@@ -6,7 +6,7 @@ $ErrorActionPreference = "Stop"
 
 $startupFolder = [Environment]::GetFolderPath("Startup")
 $shortcutPath = Join-Path $startupFolder "VerificationCodeListener.lnk"
-$pythonwPath = "C:\Users\Administrator\AppData\Local\Programs\Python\Python314\pythonw.exe"
+$pythonwPath = Join-Path $env:LOCALAPPDATA "Programs\Python\Python314\pythonw.exe"
 $scriptPath = Join-Path (Split-Path $PSCommandPath -Parent) "verification_code_listener.py"
 
 if (-not (Test-Path $pythonwPath)) {

@@ -6,7 +6,7 @@
 
 - 🔍 监听 Windows 10/11 右下角通知弹窗
 - ⚡ 只读直连 `wpndatabase.db` + `PRAGMA data_version` 变更检测：零 `winrt-*` 依赖、约 `0.2s` 响应、空转 CPU 趋近于 0
-- 📋 自动识别数字验证码与字母数字验证密钥（支持中文/英文格式）并复制到剪贴板
+- 📋 自动识别数字验证码与字母数字验证密钥，兼容简体、繁体、全角字符和常见英文写法，并复制到剪贴板
 - 🛡️ 默认仅监听常见邮件/短信来源（`QQ` 默认仅放行邮件弹窗），避免聊天软件或 AI 回复通知误触发
 - 🔊 复制成功后播放简短提示音
 - 🔒 脱敏事件日志（`listener_events.log`）：记录匹配模式、长度与截断标记，不落盘验证码/邮箱/号码/链接
@@ -23,6 +23,9 @@
 - `123456 为您的登录注册验证码`
 - `654321（验证码仅用于您本人进行短信登录）`
 - `verification code: 123456`
+- `Your verification code is 123456` / `Your code is 123456`
+- `139992 is your Instagram code` / `83342 是你的 Facebook 验证码`
+- `Your one-time passcode is 12AB34` / `OTP: 888888`
 - `verify your identity: 654321`
 - `code: 888888`
 
@@ -43,7 +46,7 @@ python verification_code_listener.py --setup
 
 ## 白名单配置
 
-未创建 `config.json` 时，默认仅监听常见邮件/短信来源（如 `QQ`、`Outlook`、`Thunderbird`、`Foxmail`、`windowscommunicationsapps`、`YourPhone`、`KDEConnect`），其中 `QQ` 默认仅放行包含 `新邮件来自` 的邮件通知。
+未创建 `config.json` 时，默认仅监听常见邮件/短信来源（如 `QQ`、`Outlook`、`Thunderbird`、`Foxmail`、`windowscommunicationsapps`、`YourPhone`、`KDEConnect`），其中 `QQ` 默认仅放行邮件通知，支持简体、繁体以及 `New email from` 这类标题。
 
 运行 `python verification_code_listener.py --setup` 可列出本机最近发过通知的应用，按编号自定义并保存到本地 `config.json`（已被 `.gitignore` 忽略）。
 
@@ -69,7 +72,7 @@ python verification_code_listener.py --setup
 
 ## 工作原理
 
-以只读 WAL 模式连接 `%LOCALAPPDATA%\Microsoft\Windows\Notifications\wpndatabase.db`，每 `0.2s` 执行一次 `PRAGMA data_version`（实测约 `0.011ms`）；仅当系统写入新通知导致版本号变化时，才增量查询并解析 Toast XML，提取验证码或验证密钥后复制到剪贴板。
+以只读 WAL 模式连接 `%LOCALAPPDATA%\Microsoft\Windows\Notifications\wpndatabase.db`，每 `0.2s` 执行一次 `PRAGMA data_version`（实测约 `0.011ms`）；仅当系统写入新通知导致版本号变化时，才增量查询并解析 Toast XML，提取验证码或验证密钥后写入并回读剪贴板。剪贴板被浏览器、输入法等程序短暂占用时会自动重试，复制成功后同步播放提示音并在脱敏日志记录复制和声音状态。
 
 > 说明：若通知发送端本身截断预览文本（例如部分邮件客户端的桌面弹窗只发送有限字节），监听器无法从系统通知中还原未写入的字节。
 

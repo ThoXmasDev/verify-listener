@@ -1,4 +1,4 @@
-' 验证码监听器 - 静默启动脚本
+﻿' 验证码监听器 - 静默启动脚本
 ' 双击运行，无命令行窗口，后台静默监听
 
 Dim objShell, pythonwPath, scriptPath, fso
@@ -6,7 +6,7 @@ Dim objShell, pythonwPath, scriptPath, fso
 Set objShell = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
 
-pythonwPath = "C:\Users\Administrator\AppData\Local\Programs\Python\Python314\pythonw.exe"
+pythonwPath = objShell.ExpandEnvironmentStrings("%LOCALAPPDATA%") & "\Programs\Python\Python314\pythonw.exe"
 scriptPath = fso.GetParentFolderName(WScript.ScriptFullName) & "\verification_code_listener.py"
 
 If Not fso.FileExists(pythonwPath) Then

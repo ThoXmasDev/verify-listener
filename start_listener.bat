@@ -5,8 +5,8 @@ REM 两种模式：
 REM   start_listener.bat          → 弹窗显示日志
 REM   start_listener.bat silent   → 后台静默运行（无窗口）
 
-set PYTHON=C:\Users\Administrator\AppData\Local\Programs\Python\Python314\python.exe
-set PYTHONW=C:\Users\Administrator\AppData\Local\Programs\Python\Python314\pythonw.exe
+set PYTHON=%LOCALAPPDATA%\Programs\Python\Python314\python.exe
+set PYTHONW=%LOCALAPPDATA%\Programs\Python\Python314\pythonw.exe
 set SCRIPT=%~dp0verification_code_listener.py
 
 cd /d "%~dp0"
