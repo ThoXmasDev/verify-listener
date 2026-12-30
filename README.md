@@ -72,7 +72,7 @@ python verification_code_listener.py --setup
 
 ## 工作原理
 
-以只读 WAL 模式连接 `%LOCALAPPDATA%\Microsoft\Windows\Notifications\wpndatabase.db`，每 `0.2s` 执行一次 `PRAGMA data_version`（实测约 `0.011ms`）；仅当系统写入新通知导致版本号变化时，才增量查询并解析 Toast XML，提取验证码或验证密钥后写入并回读剪贴板。剪贴板被浏览器、输入法等程序短暂占用时会自动重试，复制成功后同步播放提示音并在脱敏日志记录复制和声音状态。
+以只读 WAL 模式连接 `%LOCALAPPDATA%\Microsoft\Windows\Notifications\wpndatabase.db`，每 `0.2s` 执行一次 `PRAGMA data_version`（实测约 `0.011ms`）；仅当系统写入新通知导致版本号变化时，才增量查询并解析 Toast XML，提取验证码或验证密钥后写入并回读剪贴板。剪贴板被浏览器、输入法等程序短暂占用时会自动重试，首次失败后仍会在后台继续尝试最多 45 秒。复制成功后同步播放提示音，并在脱敏日志记录复制和声音状态。
 
 > 说明：若通知发送端本身截断预览文本（例如部分邮件客户端的桌面弹窗只发送有限字节），监听器无法从系统通知中还原未写入的字节。
 

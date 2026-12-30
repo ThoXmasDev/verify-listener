@@ -825,10 +825,52 @@ def main() -> int:
     last_code: str | None = None
     last_code_time: float = 0
     last_err_log = 0.0
+    pending_match: tuple[str, str | None, str, str] | None = None
+    pending_deadline = 0.0
+    pending_next_retry = 0.0
+    pending_attempts = 0
+
+    def deliver_match(code: str, pattern: str | None, app: str, text: str, retries: int = 4) -> bool:
+        nonlocal last_code, last_code_time
+        now = time.time()
+        if code == last_code and now - last_code_time < 3:
+            _dbg(f"SKIP duplicate code len={len(code)}")
+            return True
+        if not _copy_with_retry(code, retries=retries):
+            return False
+        last_code = code
+        last_code_time = now
+        sound_ok = play_gentle_chime()
+        _log_action(app, pattern, code, copied=True, sound=sound_ok)
+        _dbg(f"COPIED: len={len(code)} (from: {app}, pattern: {pattern})")
+        ts = datetime.now().strftime('%H:%M:%S')
+        print(f"[{ts}] [OK] Code copied to clipboard: <{len(code)} chars>")
+        print(f"  来源: {app}")
+        print(f"  文本: {mask_sensitive_text(text, code)[:150]}")
+        print(f"  提示音: {'已播放' if sound_ok else '播放失败'}")
+        print()
+        sys.stdout.flush()
+        return True
 
     try:
         while True:
             try:
+                # 剪贴板被其他程序长时间占用时，不丢掉已经识别出的验证码。
+                # 这里在主循环间隙后台重试最多 45 秒，不会阻塞新通知的监听。
+                if pending_match is not None and time.monotonic() >= pending_next_retry:
+                    if deliver_match(*pending_match, retries=1):
+                        pending_match = None
+                        pending_attempts = 0
+                    elif time.monotonic() >= pending_deadline:
+                        code, pattern, app, _text = pending_match
+                        _log_action(app, pattern, code, copied=False)
+                        print(f"[{datetime.now().strftime('%H:%M:%S')}] [WARN] 剪贴板持续不可写，已放弃本次验证码重试")
+                        pending_match = None
+                        pending_attempts = 0
+                    else:
+                        pending_attempts += 1
+                        pending_next_retry = time.monotonic() + min(0.2 * (1.35 ** pending_attempts), 2.0)
+
                 updates = watcher.poll_new()
                 if updates:
                     # 一轮数据库变化可能包含多条通知。逐条处理，避免只保留最后一条
@@ -841,29 +883,16 @@ def main() -> int:
                         _log_event(text, app, code, pattern)
                         if not code:
                             continue
-                        now = time.time()
-                        if code == last_code and now - last_code_time < 3:
-                            _dbg(f"SKIP duplicate code len={len(code)}")
-                            continue
-                        copied = _copy_with_retry(code)
-                        if not copied:
+                        if deliver_match(code, pattern, app, text):
+                            pending_match = None
+                            pending_attempts = 0
+                        else:
                             _log_action(app, pattern, code, copied=False)
-                            print(f"[{datetime.now().strftime('%H:%M:%S')}] [WARN] 验证码识别到了，但剪贴板暂时不可写，将在下一条通知时继续尝试")
-                            continue
-
-                        last_code = code
-                        last_code_time = now
-                        sound_ok = play_gentle_chime()
-                        _log_action(app, pattern, code, copied=True, sound=sound_ok)
-                        _dbg(f"COPIED: len={len(code)} (from: {app}, pattern: {pattern})")
-
-                        ts = datetime.now().strftime('%H:%M:%S')
-                        print(f"[{ts}] [OK] Code copied to clipboard: <{len(code)} chars>")
-                        print(f"  来源: {app}")
-                        print(f"  文本: {mask_sensitive_text(text, code)[:150]}")
-                        print(f"  提示音: {'已播放' if sound_ok else '播放失败'}")
-                        print()
-                        sys.stdout.flush()
+                            pending_match = (code, pattern, app, text)
+                            pending_deadline = time.monotonic() + 45.0
+                            pending_next_retry = time.monotonic() + 0.2
+                            pending_attempts = 0
+                            print(f"[{datetime.now().strftime('%H:%M:%S')}] [WARN] 验证码识别到了，但剪贴板暂时不可写，后台会继续重试")
 
                     _dbg(f"updates={len(updates)} known={len(watcher._seen_sigs)}")
 
